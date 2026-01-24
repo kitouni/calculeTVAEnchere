@@ -1,0 +1,14 @@
+:root {
+  color-scheme: light;
+  font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f5f6fa;
+  color: #1c1e2e;
+}
+
+* {
+  box-sizing: border-box;
+}

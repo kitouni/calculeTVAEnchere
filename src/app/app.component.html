@@ -1,0 +1,117 @@
+<div class="page">
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Suivi en temps réel</p>
+      <h1>Calcul des frais d'enchère</h1>
+      <p class="subtitle">
+        Ajoutez chaque montant adjugé pour obtenir instantanément les frais de 12 %,
+        le contrôle technique (100 €) et la TVA récupérable (20 %).
+      </p>
+    </div>
+    <div class="hero-card">
+      <h2>Prévisualisation</h2>
+      <div class="hero-card__row">
+        <span>Montant adjugé</span>
+        <strong>{{ newAmount || 0 | currency: 'EUR':'symbol':'1.2-2' }}</strong>
+      </div>
+      <div class="hero-card__row">
+        <span>Frais d'enchère (12 %)</span>
+        <strong>{{ previewFees | currency: 'EUR':'symbol':'1.2-2' }}</strong>
+      </div>
+      <div class="hero-card__row">
+        <span>Contrôle technique</span>
+        <strong>{{ 100 | currency: 'EUR':'symbol':'1.2-2' }}</strong>
+      </div>
+      <div class="hero-card__row">
+        <span>TVA récupérable (20 %)</span>
+        <strong>{{ previewTva | currency: 'EUR':'symbol':'1.2-2' }}</strong>
+      </div>
+      <div class="hero-card__total">
+        <span>Total</span>
+        <strong>{{ previewTotal | currency: 'EUR':'symbol':'1.2-2' }}</strong>
+      </div>
+    </div>
+  </header>
+
+  <section class="panel">
+    <h2>Ajouter un montant adjugé</h2>
+    <form class="form" (ngSubmit)="addBid()">
+      <label class="field">
+        <span>Montant adjugé (€)</span>
+        <input type="number" min="0" step="0.01" [(ngModel)]="newAmount" name="amount" />
+      </label>
+
+      <label class="toggle">
+        <input type="checkbox" [(ngModel)]="tvaRecuperable" name="tvaRecuperable" />
+        TVA récupérable (20 %)
+      </label>
+
+      <button type="submit" class="primary" [disabled]="newAmount <= 0">
+        Ajouter
+      </button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel__header">
+      <h2>Historique des montants</h2>
+      <p>{{ bids.length }} entrées</p>
+    </div>
+
+    <div class="table" *ngIf="bids.length; else emptyState">
+      <div class="table__row table__row--head">
+        <span>Montant</span>
+        <span>Frais (12 %)</span>
+        <span>Contrôle</span>
+        <span>TVA récupérable</span>
+        <span>Total</span>
+        <span></span>
+      </div>
+      <div class="table__row" *ngFor="let bid of bids">
+        <span>{{ bid.amount | currency: 'EUR':'symbol':'1.2-2' }}</span>
+        <span>{{ bid.fees | currency: 'EUR':'symbol':'1.2-2' }}</span>
+        <span>{{ bid.technicalFee | currency: 'EUR':'symbol':'1.2-2' }}</span>
+        <span>
+          <ng-container *ngIf="bid.tvaRecuperable; else noTva">
+            {{ bid.tva | currency: 'EUR':'symbol':'1.2-2' }}
+          </ng-container>
+          <ng-template #noTva>0,00 €</ng-template>
+        </span>
+        <span class="table__total">{{ bid.total | currency: 'EUR':'symbol':'1.2-2' }}</span>
+        <button type="button" class="ghost" (click)="removeBid(bid)">Supprimer</button>
+      </div>
+    </div>
+
+    <ng-template #emptyState>
+      <div class="empty">
+        <p>Aucune ligne pour le moment. Ajoutez un premier montant pour démarrer.</p>
+      </div>
+    </ng-template>
+  </section>
+
+  <section class="panel summary">
+    <h2>Totaux</h2>
+    <div class="summary__grid">
+      <div>
+        <span>Total adjugé</span>
+        <strong>{{ totalAmount | currency: 'EUR':'symbol':'1.2-2' }}</strong>
+      </div>
+      <div>
+        <span>Total frais (12 %)</span>
+        <strong>{{ totalFees | currency: 'EUR':'symbol':'1.2-2' }}</strong>
+      </div>
+      <div>
+        <span>Total contrôle technique</span>
+        <strong>{{ totalTechnicalFees | currency: 'EUR':'symbol':'1.2-2' }}</strong>
+      </div>
+      <div>
+        <span>Total TVA récupérable</span>
+        <strong>{{ totalTva | currency: 'EUR':'symbol':'1.2-2' }}</strong>
+      </div>
+      <div class="summary__total">
+        <span>Total général</span>
+        <strong>{{ grandTotal | currency: 'EUR':'symbol':'1.2-2' }}</strong>
+      </div>
+    </div>
+  </section>
+</div>
